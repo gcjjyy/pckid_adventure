@@ -2,7 +2,7 @@
 
 ![게임 타이틀](media/title.png)
 
-만든이 QuickBASIC, ospaggi
+만든이 QuickBASIC, Ospaggi
 
 [DOS용 게임 다운로드](https://github.com/gcjjyy/pckid_adventure/raw/refs/heads/main/PCKID.ZIP) · [전체 플레이 영상](media/play.mp4) · [하늘소 보스전](media/hanulso.mp4)
 
