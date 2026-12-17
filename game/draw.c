@@ -43,7 +43,7 @@ int draw_title(int saved,int save_error)
     else center(110,167,8,"D 시범 플레이  ESC 끝내기");
     box(base,0,182,320,18,1);
     box(base,0,182,320,1,35);
-    center(160,185,33,"만든이 QuickBASIC 4.5(gcjjyy@gmail.com)");
+    center(160,185,33,"만든이 QuickBASIC, ospaggi");
     refresh();
     return 1;
 }
