@@ -1,0 +1,11 @@
+# GPT Image
+
+Blender 렌더 art/hero/poses.png와 사용자 원화 pckid.jpeg를 순서대로 첨부했다. 아래 프롬프트로 내장 image_gen을 사용해 art/hero/sheet.png를 생성했다.
+
+Make a professional pixel art SPRITE ATLAS for a 16-bit console run-and-jump game. Exactly 12 complete, separate and consistent full-body sprites in a 4 columns by 3 rows grid like the first reference. Landscape ratio 4:3. NO text, NO guide lines, NO shadow on floor, NO grid lines, NO FX, NO other items. Clean uniform SOLID bright magenta #ff00ff chroma key background. Evenly spaced. Every character centered in a square cell, 80 percent of cell high and with wide open magenta gaps on EVERY side.
+First reference is my 3D motion guide. Improve and exaggerate every movement to read at extremely small sizes. Second reference is the original face, absolute priority for identity.
+Chubby cute boy, face is very distinctive: pale lime pastel green round cow head with two short ivory horns and two floppy green ears. His two shiny black oval eyes and thin curved eyebrows are ON THE GREEN, a curved dividing line below both eyes, round plump cream muzzle lower half of face with oval peach pink blush on both cheeks. No nose. Cheeky joyful grinning open red smile. Orange long sleeve sweater, navy shorts, oversized orange sneakers with white soles. ALL face 3/4 RIGHT, never left. Dynamic, bouncy body, huge head, rounded silhouette, fat tiny little legs and swinging fists. Bold dark midnight outlines, chunky clean pixels, bold high contrast cel shading, juicy highlights, extremely readable at 40 pixels.
+Row one, left to right: ready idle smiling with fists, idle with eyes serenely closed and smile precisely like image 2, running full stretch near leg forward and arm back, running bent knees passing phase.
+Row two: 4 more running poses in order with varying leg and arm positions, far knee high forward, far leg outstretched front full airborne stride, both knees compressed with weight, near knee lifting and rear foot kicking up. Keep each pose clearly different.
+Row three: leaping with fist high overhead, falling with arms reaching out and legs down, firing pose thrust fist OUT to right, taking damage wincing and tilting back.
+Make it look like the work of a master 1990s Japanese arcade pixel artist, no 3D rendering. Keep the face round and charming like the second original reference. Uniform size always.

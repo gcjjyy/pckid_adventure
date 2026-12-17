@@ -1,0 +1,12 @@
+# DOS resources and the frame-by-frame input tape must be byte-identical.
+dist/** binary
+*.ZIP binary
+*.16P binary
+*.BIN binary
+*.FNT binary
+*.PCX binary
+*.vgm binary
+*.blend binary
+*.glb binary
+*.sh text eol=lf
+media/RESULT.TXT -text whitespace=cr-at-eol

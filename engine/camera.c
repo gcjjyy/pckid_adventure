@@ -1,0 +1,16 @@
+#include "camera.h"
+
+void camera_init(Camera *c,int world_width,int view_width,int margin)
+{
+    c->x=0;
+    c->limit=world_width>view_width?world_width-view_width:0;
+    c->left=margin;
+    c->right=view_width-margin;
+}
+void camera_follow(Camera *c,int anchor)
+{
+    if(anchor-c->x>c->right) c->x=anchor-c->right;
+    if(anchor-c->x<c->left) c->x=anchor-c->left;
+    if(c->x>c->limit) c->x=c->limit;
+    if(c->x<0) c->x=0;
+}
