@@ -7,8 +7,8 @@ extern Page base, frame;
 #define HEIGHT 200
 #define HUD_ROWS 18
 #define PAN_WIDTH 480
-#define TILE_LIMIT 24
-#define BANK_LIMIT 3
+#define TILE_LIMIT 40
+#define BANK_LIMIT 4
 #define SPRITE_LIMIT 512
 int video_open(const char *sprite_file); /* first bank starts at ID 0 */
 int sprite_bank(const char *name,int first_id);

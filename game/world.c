@@ -3,6 +3,13 @@
 #include "world.h"
 #include "music.h"
 
+int boss_health(const Room *r)
+{
+    if(r==&rooms[LAST]) return KING_HP;
+    if(r->guard==HACHYA) return HACHYA_HP;
+    return r->guard?GUARD_HP:0;
+}
+
 /* Simulation runs at 35 Hz, with no file, clock, video or keyboard dependencies. */
 void world_init(World *w,int index,int count)
 {
@@ -27,8 +34,9 @@ void world_init(World *w,int index,int count)
     }
     if(index==LAST || w->room->guard){
         w->boss.x=w->room->width-52;
-        w->boss.y=176;
-        w->boss.hp=index==LAST?KING_HP:GUARD_HP;
+        w->boss.y=w->room->guard==BAT?92:(w->room->guard==BEE?160:176);
+        w->boss.hp=boss_health(w->room);
+        w->engaged=index==LAST;
         w->boss_dir=-1;
     }
 }
@@ -84,7 +92,7 @@ static void bullets(World *w)
     int i,j;
     Enemy *b=&w->boss;
     const Room *r=w->room;
-    int rx=r->guard?21:17,ry=r->guard?21:33;
+    int rx=r->guard?21:17,ry=r->guard==HACHYA?27:(r->guard?21:33);
     for(i=0;i<SHOTS;i++){
         Shot *s=w->shots+i;
         if(!s->type) continue;
@@ -101,7 +109,7 @@ static void bullets(World *w)
             }
         }else if(ring(w,s,&r->bell,1) || ring(w,s,&r->bell2,2)){
             s->type=0;
-        }else if(b->hp && abs(s->x-b->x)<rx && abs(s->y-b->y+ry)<ry){
+        }else if(w->engaged && b->hp && abs(s->x-b->x)<rx && abs(s->y-b->y+ry)<ry){
             if(!b->flash){
                 b->hp--;
                 b->flash=5;
@@ -172,16 +180,64 @@ static void mobs(World *w)
     }
 }
 
-/* The queen fires downward fans. The knight winds up, charges, then
- * sends ground waves back in the direction of the player. */
+/* The collar chimes twice, then Hachya pounces and sprints back. */
+static void hachya(World *w)
+{
+    Enemy *b=&w->boss;
+    int t=w->age;
+    switch(w->phase){
+    case 0:
+        if(t==12 || t==28){
+            fire(w,b->x-18,b->y-23,-4,t==12?0:-1,4);
+            music_fx(FX_GEM);
+        }
+        if(t==44){w->phase=1;w->age=0;}
+        break;
+    case 1:
+        b->x-=4;
+        b->y=176-t*(44-t)/6;
+        if(t==44){
+            w->phase=2;w->age=0;w->boss_dir=1;
+            flash(w,b->x,163,FX_BOOM);
+        }
+        break;
+    case 2:
+        if(t==14){w->phase=3;w->age=0;}
+        break;
+    case 3:
+        b->x+=4;
+        if(t==44){w->phase=0;w->age=0;w->boss_dir=-1;}
+    }
+    if(near_kid(w,b->x,b->y-27,26,39)) hurt(w);
+}
+
 static void guardian(World *w)
 {
     Enemy *b=&w->boss;
     int end=w->room->width-52;
-    if(!b->hp || w->kid.x<end-300) return;
+    if(!b->hp) return;
+    if(!w->engaged){
+        /* Wait until the player and guard can see each other. */
+        if(w->kid.x>=end-122) w->engaged=1;
+        return;
+    }
     if(b->flash) b->flash--;
+    if(w->kid.x<end-300) return;
     ++w->age;
-    if(w->room->guard==BEE){
+    if(w->room->guard==HACHYA){
+        hachya(w);
+        return;
+    }else if(w->room->guard==BAT){
+        /* Swoop through the centre, then fire a pair of echo shots. */
+        int t=w->age;
+        b->x+=4*w->boss_dir;
+        b->y=92+t*(44-t)/6;
+        if(t==44){
+            w->age=0;
+            fire(w,b->x,b->y-14,-3*w->boss_dir,0,3);
+            fire(w,b->x,b->y-14,-3*w->boss_dir,2,3);
+        }
+    }else if(w->room->guard==BEE){
         b->x+=2*w->boss_dir;
         b->y=160-abs(triangle(w->age,30))*2;
         if(w->age%56==30){

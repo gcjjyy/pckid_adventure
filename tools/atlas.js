@@ -58,8 +58,9 @@ function extract(){
     const kids=sheet('art/hero/sheet.png',4,3)
     const enemies=sheet('art/foes/enemies.png',4,3,true)
     const king=sheet('art/foes/boss.png',3,2,true)
+    const hachya=sheet('art/foes/hachya.png',3,2,true)
     const props=sheet('art/props.png',3,3)
-    let groups=[{}, {}, {}]
+    let groups=[{}, {}, {}, {}]
     props.slice(0,8).forEach((get,i)=>{
         const size=[84,76,92,69,76,86,84,71][i]
         groups[0]['PROP'+i]=get(size,size,{soft:true})
@@ -72,6 +73,11 @@ function extract(){
     king.forEach((get,i)=>groups[2]['KING'+i]=get(64,74,{
         scale:[1,1,.99,.87,.91,.95][i],dx:i===2?5:0
     }))
+    // Normalise the six silhouettes to the same cap size, including the crouch.
+    hachya.forEach((get,i)=>groups[3]['HACHYA'+i]=get(56,60,{
+        scale:[1,.85,.89,.94,.96,.96][i]
+    }))
+    for(let i=0;i<2;i++)groups[3]['BAT'+i]=enemies[2+i](48,44)
     return groups
 }
 function quantize(rgb,w,h,n) {
@@ -112,7 +118,8 @@ function palette(groups,base){
 }
 function background(i,pal){
     const w=i?480:320,h=i?182:200
-    const cmd=i?['art/worlds.png','-crop','1024x512+0+'+(512*(i-1)),'+repage']:['art/title.png']
+    const cmd=i>=4?['art/night.png','-crop','1254x627+0+'+(627*(i-4)),'+repage']:
+        i?['art/worlds.png','-crop','1024x512+0+'+(512*(i-1)),'+repage']:['art/title.png']
     const pixels=raw([...cmd,'-resize',w+'x'+h+'!'])
     let table=[...pal,...quantize(pixels,w,h,256-pal.length)]
     if(table.length>256) throw Error('palette overflow')

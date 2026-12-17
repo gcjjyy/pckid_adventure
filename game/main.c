@@ -7,8 +7,9 @@
 #include "world.h"
 #include "draw.h"
 
-enum { TITLE, HELP, INTRO, GAME, PAUSE, RETRY, ENDING };
+enum { TITLE, HELP, INTRO, TALK, GAME, PAUSE, RETRY, ENDING };
 static int state,quit,error,muted,demo,test;
+static int reply,encounters;
 static int checkpoint,gems,saved,saved_gems,save_error;
 static int friends,saved_friends;
 static unsigned elapsed;
@@ -31,7 +32,7 @@ static void title(void)
 {
     demo=0;
     if(!draw_title(saved,save_error)) error=1;
-    music_song(0);
+    music_song(MUSIC_TITLE);
     change(TITLE);
 }
 static void load_progress(void)
@@ -76,11 +77,21 @@ static void save_progress(void)
     }
     save_error=0;
 }
-static void enter_room(int intro)
+static void encounter(void)
+{
+    ++encounters;
+    music_song(MUSIC_BOSS+checkpoint/ROOMS_PER_STAGE);
+    reply=0;
+    draw_dialogue(reply);
+    change(TALK);
+}
+static void enter_room(int retry)
 {
     world_init(&world,checkpoint,gems);
     if(!draw_room(&world)){ error=1; return; }
-    if(intro && !demo){
+    if(checkpoint==LAST && !retry){
+        encounter();
+    }else if(!retry && !(checkpoint%ROOMS_PER_STAGE) && !demo){
         draw_actors(&world); snapshot();
         draw_info(checkpoint);
         change(INTRO);
@@ -91,11 +102,12 @@ static void enter_room(int intro)
 }
 static void start(int n,int count)
 {
+    encounters=0;
     checkpoint=n;
     gems=count;
     friends=n?saved_friends:0;
-    music_song(n==LAST?4:1+n/4);
-    enter_room(n==LAST || !(n%4));
+    if(n!=LAST) music_song(MUSIC_STAGE+n/ROOMS_PER_STAGE);
+    enter_room(0);
 }
 static void playback(void)
 {
@@ -120,7 +132,7 @@ static int controls(void)
 }
 static void play(void)
 {
-    int result;
+    int result,engaged=world.engaged;
     if(tapped(ESC)){
         if(test) quit=1;
         else title();
@@ -147,10 +159,11 @@ static void play(void)
         friends+=world.rescued;
         if(checkpoint==LAST){
             if(test){
-                if(position!=length || gems!=33 || friends!=11) error=2;
+                if(position!=length || gems!=TOTAL_GEMS || friends!=LAST ||
+                   encounters!=STAGES) error=2;
                 quit=1;
             }else{
-                music_song(5);
+                music_song(MUSIC_ENDING);
                 music_fx(FX_WIN);
                 if(!backdrop("SCENE1.VGA")) error=1;
                 draw_complete(gems,friends);
@@ -159,12 +172,20 @@ static void play(void)
         }else{
             checkpoint++;
             save_progress();
-            if(checkpoint==LAST || !(checkpoint%4))
-                music_song(checkpoint==LAST?4:1+checkpoint/4);
+            if(!(checkpoint%ROOMS_PER_STAGE))
+                music_song(MUSIC_STAGE+checkpoint/ROOMS_PER_STAGE);
             music_fx(FX_SELECT);
-            enter_room(checkpoint==LAST || !(checkpoint%4));
+            enter_room(0);
         }
-    }else draw_actors(&world);
+    }else if(!engaged && world.engaged) encounter();
+    else draw_actors(&world);
+}
+
+static void resume_game(void)
+{
+    if(!draw_room(&world)){error=1;return;}
+    draw_actors(&world);
+    change(GAME);
 }
 static void update(void)
 {
@@ -188,20 +209,32 @@ static void update(void)
         break;
     case INTRO:
         if(tapped(ESC)) title();
-        else if(accept()||elapsed>=175) enter_room(0);
+        else if(accept()||elapsed>=175) resume_game();
+        break;
+    case TALK:
+        /* World time, invulnerability and the demo tape all stay frozen. */
+        if(tapped(ESC)) title();
+        else if(accept()||elapsed>=91){
+            if(reply) resume_game();
+            else{
+                reply=1;
+                draw_dialogue(reply);
+                change(TALK);
+            }
+        }else draw_cue(elapsed,reply);
         break;
     case GAME: play(); break;
     case PAUSE:
         if(tapped(ESC)) title();
-        else if(accept()||tapped(PKEY)||tapped(F1KEY)){
-            if(!draw_room(&world)) error=1;
-            draw_actors(&world);
-            change(GAME);
-        }
+        else if(accept()||tapped(PKEY)||tapped(F1KEY)) resume_game();
         break;
     case RETRY:
         if(tapped(ESC)) title();
-        else if(accept()||elapsed>=32) enter_room(0);
+        else if(accept()||elapsed>=32){
+            if(world.engaged && checkpoint!=LAST)
+                music_song(MUSIC_STAGE+checkpoint/ROOMS_PER_STAGE);
+            enter_room(1);
+        }
         break;
     case ENDING:
         draw_fireworks(elapsed);
@@ -217,8 +250,8 @@ static void report(void)
     fprintf(f,"room frames ticks280 late\n");
     for(i=0;i<ROOMS;i++)
         fprintf(f,"%d %u %u %u\n",i+1,frames[i],duration[i],late[i]);
-    fprintf(f,"%s gems=%d friends=%d inputs=%u/%u\n",
-        !error && frames[LAST]?"PASS":"FAIL",gems,friends,position,length);
+    fprintf(f,"%s gems=%d friends=%d encounters=%d inputs=%u/%u\n",
+        !error && frames[LAST]?"PASS":"FAIL",gems,friends,encounters,position,length);
     fclose(f);
 }
 

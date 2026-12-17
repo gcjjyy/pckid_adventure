@@ -156,8 +156,9 @@ function logo(m,indices,x,y,k,ramp){
  }))
 }
 const atlas=require('./atlas')
-const groups=atlas.extract(), shared=atlas.palette(groups,pal)
-for(let i=0;i<4;i++){
+// Retain the shared palette of the original three stages.
+const groups=atlas.extract(), shared=atlas.palette(groups.slice(0,3),pal)
+for(let i=0;i<6;i++){
  const {table,rows:m}=atlas.background(i,i?shared:pal)
  const buf=Buffer.alloc(768)
  table.forEach((p,j)=>p.copy(buf,j*3))
@@ -187,6 +188,16 @@ for(let i=0;i<3;i++){
    add('TILE'+(i*8+j),m)
  }
 }
+const night={},decor={}
+require('./night')({img,pt,rect,oval,line,draw,paste,outline,add:(name,m)=>{
+ if(name.startsWith('NIGHT'))night[name]=m
+ else if(name.startsWith('TILE'))add(name,m)
+ else decor[name]=m
+}})
+Object.assign(sprites,decor)
+let wave=img(13,13)
+oval(wave,6,6,5,5,18);oval(wave,6,6,4,4,16);oval(wave,6,6,3,3,0)
+oval(wave,3,3,1,1,7);outline(wave);add('WAVE',wave)
 const names=[]
 function pack(filename,items){
  const bank=Buffer.alloc(64000)
@@ -209,7 +220,7 @@ function pack(filename,items){
  console.log(filename,Object.keys(items).length,pos,'bytes')
  fs.writeFileSync('dist/'+filename+'.PAK',bank.subarray(0,pos))
 }
-const preview=img(560,345)
+const preview=img(560,420)
 for(let [i,group] of groups.entries()){
  const items=i===0?sprites:{}
  for(let [name,rgb] of Object.entries(group)){
@@ -218,12 +229,14 @@ for(let [i,group] of groups.entries()){
   if(i)items['REV'+name]=flip(pixels)
   if(i){
    const n=Object.keys(group).indexOf(name)
-   if(i===2 && n>=16)paste(preview,pixels,(n-16)*90+12,250)
+   if(i===3)paste(preview,pixels,n<6?n*90+14:(n-2)*90+4,n<6?342:198)
+   else if(i===2 && n>=16)paste(preview,pixels,(n-16)*90+12,250)
    else paste(preview,pixels,(n%6)*90+4,6+Math.floor(n/6)*48+(i===1?0:96))
   }
  }
- pack(['ART','ACTOR','FOES'][i],items)
+ if(i===3)Object.assign(items,night)
+ pack(['ART','ACTOR','FOES','NIGHT'][i],items)
 }
 fs.writeFileSync('game/art.h','/* tools/pack.js */\nenum {\n    '+names.map(k=>'S_'+k).join(',\n    ')+'\n};\n')
 const bytes=Buffer.concat(preview.flat().map(i=>shared[i||4]))
-atlas.convert(['-size','560x345','-depth','8','rgb:-','-scale','200%','build/sprites.png'],bytes)
+atlas.convert(['-size','560x420','-depth','8','rgb:-','-scale','200%','build/sprites.png'],bytes)

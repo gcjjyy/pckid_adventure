@@ -201,6 +201,7 @@ typedef struct {
 } Song;
 
 #define SCORE(a) (sizeof(a) / sizeof((a)[0]))
+enum { TITLE_SCORE, HILLS_SCORE, CAVE_SCORE, TOWER_SCORE, BOSS_SCORE, END_SCORE };
 static const Song songs[] = {
     {60,0,SCORE(title), 16,5,4,title, glide,     &flute,&celesta,&bass},
     {62,0,SCORE(hills), 16,5,3,hills, bounce,    &reed, &harp,   &bass},
@@ -285,7 +286,22 @@ void music_init(void)
 
 void music_song(int index)
 {
-    static const char *tracks[] = {0,"ST07.OPL",0,"ST06.OPL","ST06.OPL",0};
+    static const struct { const char *file; Byte cue,score; } tracks[] = {
+        {0,           0,TITLE_SCORE},
+        /* 스테이지 */
+        {"ST07.OPL",  0,HILLS_SCORE},
+        {"CAVE.OPL",  0,CAVE_SCORE},
+        {"ST06.OPL",  0,TOWER_SCORE},
+        {"FOREST.OPL",0,CAVE_SCORE},
+        {"MIX.OPL",   1,TOWER_SCORE},
+        /* 여왕벌, 갑옷 기사, hachya, 박쥐, 하늘소 */
+        {"CHASE.OPL", 0,BOSS_SCORE},
+        {"ST07.OPL",  1,BOSS_SCORE},
+        {"MIX.OPL",   0,BOSS_SCORE},
+        {"CHASE.OPL", 1,BOSS_SCORE},
+        {"ST06.OPL",  1,BOSS_SCORE},
+        {0,           0,END_SCORE}
+    };
     if (!enabled) return;
     if (streaming) stream_close();
     else opl_quiet();
@@ -293,12 +309,12 @@ void music_song(int index)
     streaming = 0;
     song = 0;
     kick = bar = row = countdown = 0;
-    if (index >= 0 && index < (int)SCORE(songs)) {
-        if (tracks[index] && stream_open(tracks[index],index==4,muted)) {
+    if (index >= 0 && index < (int)SCORE(tracks)) {
+        if (tracks[index].file && stream_open(tracks[index].file,tracks[index].cue,muted)) {
             streaming = 1;
             return;
         }
-        song = &songs[index];
+        song = &songs[tracks[index].score];
         if (!muted) load_instruments();
     }
 }

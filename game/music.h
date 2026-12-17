@@ -6,8 +6,11 @@ enum {
     FX_DOOR, FX_BOOM, FX_SELECT, FX_WIN, FX_COUNT
 };
 
+/* Add the zero-based stage number to MUSIC_STAGE or MUSIC_BOSS. */
+enum { MUSIC_TITLE, MUSIC_STAGE, MUSIC_BOSS=MUSIC_STAGE+5, MUSIC_ENDING=MUSIC_BOSS+5 };
+
 void music_init(void);
-void music_song(int index);  /* 0 title, 1..3 stages, 4 boss, 5 ending */
+void music_song(int index);
 void music_tick(void);       /* call at 35 Hz */
 void music_fx(int id);
 void music_mute(int flag);   /* applies to all voices */

@@ -1,15 +1,19 @@
 #ifndef WORLD_H
 #define WORLD_H
 #include "body.h"
-#define ROOMS 12
+#define STAGES 5
+#define ROOMS_PER_STAGE 4
+#define ROOMS (STAGES*ROOMS_PER_STAGE)
 #define LAST (ROOMS-1)
+#define TOTAL_GEMS (3*LAST)
 #define SHOTS 12
 #define MOBS 8
 #define HEARTS 5
 #define KING_HP 28
 #define GUARD_HP 9
+#define HACHYA_HP 15
 typedef struct { int x,y; } Point;
-enum { BERRY=1, BAT, TURRET, BEE, MUSHROOM, KNIGHT };
+enum { BERRY=1, BAT, TURRET, BEE, MUSHROOM, KNIGHT, HACHYA };
 typedef struct { int kind,x,y,range; } Spawn;
 typedef struct {
     const char *name;
@@ -33,11 +37,12 @@ typedef struct {
     unsigned time;
     Enemy enemy[MOBS],boss;
     Shot shots[SHOTS];
-    int boss_dir,phase,age,throw_ticks,burst,bx,by;
+    int engaged,boss_dir,phase,age,throw_ticks,burst,bx,by;
 } World;
 enum { GO_LEFT=1, GO_RIGHT=2, JUMP=4, FIRE=8, DROP=16 };
 enum { PLAYING, CLEARED, DEAD };
 void world_init(World *w,int index,int count);
+int boss_health(const Room *r);
 int world_step(World *w,int keys);
 int star_ready(const World *w);
 #endif
