@@ -11,9 +11,9 @@ int boss_health(const Room *r)
 }
 
 /* Simulation runs at 35 Hz, with no file, clock, video or keyboard dependencies. */
-void world_init(World *w,int index,int count)
+void world_init(World *w,int index,int count,int hp)
 {
-    static const Motion run={18,0,64,176,6,32,2,32,4,4};
+    static const Motion run={18,0,-160,176,6,32,2,32,4,4,28};
     static const int health[]={0,1,2,3,2,2,4};
     int i;
     memset(w,0,sizeof(*w));
@@ -22,7 +22,7 @@ void world_init(World *w,int index,int count)
     w->count=count;
     w->motion=run;
     w->motion.max_x=w->room->width-18;
-    w->hp=HEARTS;
+    w->hp=hp;
     w->kid.x=32;
     w->kid.y=176;
     w->face=1;
@@ -57,7 +57,7 @@ static void hurt(World *w)
 {
     if(w->inv) return;
     --w->hp;
-    w->inv=53;
+    w->inv=HURT_TICKS;
     flash(w,w->kid.x,w->kid.y-20,FX_HURT);
 }
 
@@ -98,7 +98,7 @@ static void bullets(World *w)
         if(!s->type) continue;
         s->x+=s->vx;
         s->y+=s->vy;
-        if(s->x<0 || s->x>r->width || s->y<16 || s->y>200 ||
+        if(s->x<0 || s->x>r->width || s->y< -180 || s->y>200 ||
            (w->number!=LAST && abs(s->x-w->kid.x)>208)){
             s->type=0;
             continue;
@@ -147,13 +147,13 @@ static void mobs(World *w)
         if(e->flash) --e->flash;
         switch(p->kind){
         case TURRET:
-            if(w->time%78==51)
+            if(w->time%68==51)
                 fire(w,e->x,e->y-15,e->x>w->kid.x?-3:3,0,3);
             break;
         case BEE:
             e->x=p->x+triangle(t*2,p->range);
             e->y=p->y+triangle(t,18);
-            if((t&63)==36) fire(w,e->x,e->y,0,3,2);
+            if(t%54==36) fire(w,e->x,e->y,0,3,2);
             break;
         case MUSHROOM:
             e->x=p->x+triangle(t,p->range);
@@ -218,7 +218,7 @@ static void guardian(World *w)
     if(!b->hp) return;
     if(!w->engaged){
         /* Wait until the player and guard can see each other. */
-        if(w->kid.x>=end-122) w->engaged=1;
+        if(w->kid.x>=end-122 && w->kid.y>=64) w->engaged=1;
         return;
     }
     if(b->flash) b->flash--;
@@ -240,12 +240,12 @@ static void guardian(World *w)
     }else if(w->room->guard==BEE){
         b->x+=2*w->boss_dir;
         b->y=160-abs(triangle(w->age,30))*2;
-        if(w->age%56==30){
+        if(w->age%48==30){
             fire(w,b->x,b->y-18,-3,1,2);
             fire(w,b->x,b->y-18,0,3,2);
             fire(w,b->x,b->y-18,3,1,2);
         }
-    }else if(w->age>24){
+    }else if(w->age>20){
         b->x+=w->boss_dir*4;
     }
     if((b->x<=end-176 && w->boss_dir<0) || (b->x>=end && w->boss_dir>0)){
@@ -310,7 +310,7 @@ static void collect(World *w)
     if(!w->rescued && r->npc.x && near_kid(w,r->npc.x,r->npc.y-14,20,26)){
         w->rescued=1;
         w->hp=HEARTS;
-        w->inv=105;
+        w->inv=RESCUE_TICKS;
         flash(w,r->npc.x,r->npc.y-14,FX_SELECT);
     }
     for(j=0;j<3;j++){
@@ -328,6 +328,7 @@ int world_step(World *w,int keys)
 {
     Body *p=&w->kid;
     const Room *r=w->room;
+    int launch;
     int dir=!!(keys&GO_RIGHT)-!!(keys&GO_LEFT);
     ++w->time;
     if(w->burst) w->burst--;
@@ -335,7 +336,14 @@ int world_step(World *w,int keys)
     if(w->delay) w->delay--;
     if(dir) w->face=dir;
     w->walk=dir?(w->walk+1)&15:0;
-    if(move_body(p,&w->motion,r->ledge,dir*3,keys&JUMP,keys&DROP)) music_fx(FX_JUMP);
+    if(w->lift) --w->lift;
+    launch=move_body(p,&w->motion,r->ledge,dir*3,keys&JUMP,keys&DROP);
+    if(launch==AIR_JUMP){
+        w->lift=10;
+        w->lift_x=p->x;
+        w->lift_y=p->y+6;
+        music_fx(FX_AIR);
+    }else if(launch==GROUND_JUMP) music_fx(FX_JUMP);
     if(p->y>211){ w->hp=0; music_fx(FX_HURT); return DEAD; }
     if(r->spring.x && p->floor>=0 && p->y==r->spring.y && abs(p->x-r->spring.x)<16){
         p->vy=-44; p->floor=-1; p->grace=0; p->buffer=0;

@@ -12,14 +12,14 @@ static void check_hachya(void)
 {
     World w;
     int i,j,start;
-    world_init(&w,3*ROOMS_PER_STAGE-1,0);
+    world_init(&w,3*ROOMS_PER_STAGE-1,0,HEARTS);
     assert(w.room->guard==HACHYA && w.boss.hp==HACHYA_HP);
     start=w.boss.x;
     w.kid.x=start-150;
     for(i=0;i<50;i++) assert(world_step(&w,FIRE)==PLAYING);
     assert(!w.engaged && w.boss.hp==HACHYA_HP);
 
-    world_init(&w,w.number,0);
+    world_init(&w,w.number,0,HEARTS);
     w.kid.x=start-100;
     w.inv=400;
     assert(world_step(&w,0)==PLAYING && w.engaged);
@@ -42,6 +42,7 @@ int main(void)
 {
     static const int guards[STAGES]={BEE,KNIGHT,HACHYA,BAT,0};
     FILE *f=fopen("dist/DEMO.KEY","rb");
+    int hp=HEARTS,jumps=0;
     int i,count=0,stars=0,pets=0,bells=0,total=0;
     assert(f);
     assert(ROOMS==20);
@@ -50,7 +51,8 @@ int main(void)
         Camera c;
         World w;
         int max_x=0,status,arena=(i+1)%ROOMS_PER_STAGE==0,encounters;
-        world_init(&w,i,count);
+        world_init(&w,i,count,hp);
+        assert(w.hp==hp);
         assert(w.room->guard==(arena ? guards[i/ROOMS_PER_STAGE] : 0));
         assert((w.boss.hp>0)==arena);
         assert(w.engaged==(i==LAST));
@@ -61,6 +63,9 @@ int main(void)
             int old=c.x,engaged=w.engaged;
             assert(key>=0 && key<32);
             status=world_step(&w,key);
+            if(w.lift==10) ++jumps;
+            assert(w.kid.y>w.motion.min_y);
+            assert(w.kid.y+camera_rise(w.kid.y)>=72);
             if(!engaged && w.engaged) ++encounters;
             if(!w.engaged) assert(w.boss.hp==boss_health(w.room));
             camera_follow(&c,w.kid.x);
@@ -76,11 +81,14 @@ int main(void)
         assert(!w.boss.hp && star_ready(&w));
         assert(max_x==w.room->width-320);
         if(i!=LAST) assert(max_x/6>0 && max_x/6<max_x/2 && max_x/2<max_x);
+        hp=w.hp;
         count=w.count;
         stars+=w.star;
         pets+=w.rescued;
         bells+=(w.rang&1)+(w.rang>>1);
     }
+    assert(jumps>0);
+    printf("%d double jumps, carried HP through 20 rooms.\n",jumps);
     assert(fgetc(f)==EOF);
     assert(count==57 && stars==19 && pets==19 && bells==26);
     fclose(f);

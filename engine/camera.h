@@ -6,4 +6,5 @@ typedef struct {
 } Camera;
 void camera_init(Camera *c,int world_width,int view_width,int margin);
 void camera_follow(Camera *c,int anchor_x);
+int camera_rise(int feet_y);
 #endif

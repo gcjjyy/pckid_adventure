@@ -155,6 +155,7 @@ function logo(m,indices,x,y,k,ramp){
   if(c)pt(m,i,j,!face[j-1][i]?7:(!face[j+1][i]?ramp[2]:ramp[j<y+k*4?0:1]))
  }))
 }
+fs.writeFileSync('dist/WORLD.VGA',require('./overworld')({img,rect,oval,line,pt,pal}))
 const atlas=require('./atlas')
 // Retain the shared palette of the original three stages.
 const groups=atlas.extract(), shared=atlas.palette(groups.slice(0,3),pal)

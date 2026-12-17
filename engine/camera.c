@@ -14,3 +14,12 @@ void camera_follow(Camera *c,int anchor)
     if(c->x>c->limit) c->x=c->limit;
     if(c->x<0) c->x=0;
 }
+
+/* Ease into upward tracking. Keep ordinary jumps on flat ground still. */
+int camera_rise(int feet_y)
+{
+    int d=112-feet_y;
+    if(d<=0) return 0;
+    if(d>=80) return 72-feet_y;
+    return d*d/160;
+}

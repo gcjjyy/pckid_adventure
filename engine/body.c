@@ -14,9 +14,14 @@ int move_body(Body *p,const Motion *m,const Ledge *map,int dx,int jump,int drop)
             p->vy=6;
         }else{
             p->vy=-m->jump_speed;
-            launched=1;
+            launched=GROUND_JUMP;
         }
         p->buffer=p->grace=0;
+    }else if(jump && !drop && m->air_speed && !p->air_used && p->floor<0){
+        p->vy=-m->air_speed;
+        p->buffer=0;
+        p->air_used=1;
+        launched=AIR_JUMP;
     }
     p->x+=dx;
     if(p->x<m->min_x) p->x=m->min_x;
@@ -35,6 +40,7 @@ int move_body(Body *p,const Motion *m,const Ledge *map,int dx,int jump,int drop)
             p->y=r->y;
             p->frac=p->vy=0;
             p->floor=i;
+            p->air_used=0;
         }
     }
     return launched;

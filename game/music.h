@@ -3,7 +3,7 @@
 
 enum {
     FX_JUMP, FX_SHOOT, FX_HIT, FX_GEM, FX_HURT,
-    FX_DOOR, FX_BOOM, FX_SELECT, FX_WIN, FX_COUNT
+    FX_DOOR, FX_BOOM, FX_SELECT, FX_WIN, FX_AIR, FX_COUNT
 };
 
 /* Add the zero-based stage number to MUSIC_STAGE or MUSIC_BOSS. */

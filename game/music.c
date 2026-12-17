@@ -214,6 +214,7 @@ static const Song songs[] = {
 /* Bit 7 retriggers, unmarked notes bend the pitch. 1 is a rest. */
 #define HIT(n) ((n) | 128)
 static const Byte jump[] = {HIT(59),62,66,70,73,75,76,0};
+static const Byte air[] = {HIT(72),76,79,HIT(83),86,88,89,0};
 static const Byte shot[] = {HIT(84),76,65,55,46,0};
 static const Byte hit[]  = {HIT(65),53,38,32,0};
 static const Byte gem[]  = {HIT(81),81,HIT(88),88,88,0};
@@ -242,7 +243,7 @@ typedef struct {
 
 static const Effect fx[FX_COUNT] = {
     {2,1,jump}, {0,1,shot}, {1,1,hit}, {2,2,gem}, {0,3,hurt},
-    {2,3,door}, {1,2,boom}, {2,2,select_fx}, {2,4,win}
+    {2,3,door}, {1,2,boom}, {2,2,select_fx}, {2,4,win}, {2,2,air}
 };
 static Player players[3];
 static const Song *song;
