@@ -12,8 +12,8 @@
 #define HURT_TICKS 40
 #define RESCUE_TICKS 70
 #define KING_HP 28
-#define GUARD_HP 10
-#define HACHYA_HP 15
+#define GUARD_HP 20
+#define HACHYA_HP 45
 typedef struct { int x,y; } Point;
 enum { BERRY=1, BAT, TURRET, BEE, MUSHROOM, KNIGHT, HACHYA };
 typedef struct { int kind,x,y,range; } Spawn;

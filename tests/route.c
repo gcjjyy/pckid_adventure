@@ -20,11 +20,14 @@ static int visit(const World *w)
     unsigned goal=w->gems | (w->star<<3) | (w->rang<<4) | (w->rescued<<6);
     unsigned velocity=p->floor>=0 ? 0 : 1+(p->vy+64)/8;
     unsigned height=(p->y+160)/8;
-    unsigned key=((((goal*32+w->boss.hp)*160+p->x/8)*48+height)*16+velocity)*2+p->air_used;
+    unsigned progress=goal*(boss_health(r)+1)+w->boss.hp;
+    unsigned key=(((progress*160+p->x/8)*48+height)*16+velocity)*2+p->air_used;
     unsigned slot=(key*2654435761u)>>(32-HASH_BITS);
     /* 목표물을 화면 반 너비 이상 지나쳤다면 해당 경로는 생략한다. */
     int behind=p->x-160;
     if(w->number!=LAST){
+        /* 긴 중간보스전에서는 방 끝의 한 화면 안에서만 회피 경로를 찾는다. */
+        if(w->engaged && w->boss.hp && p->x<r->width-320) return 0;
         for(int i=0;i<3;i++)
             if(!(w->gems & (1<<i)) && r->gem[i].x<behind) return 0;
         if(!w->star && r->star.x<behind) return 0;

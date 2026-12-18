@@ -41,6 +41,7 @@ static void check_hachya(void)
 int main(void)
 {
     static const int guards[STAGES]={BEE,KNIGHT,HACHYA,BAT,0};
+    static const int boss_hp[STAGES]={20,20,45,20,28};
     FILE *f=fopen("dist/DEMO.KEY","rb");
     int hp=HEARTS,jumps=0;
     int i,count=0,stars=0,pets=0,bells=0,total=0;
@@ -54,7 +55,7 @@ int main(void)
         world_init(&w,i,count,hp);
         assert(w.hp==hp);
         assert(w.room->guard==(arena ? guards[i/ROOMS_PER_STAGE] : 0));
-        assert((w.boss.hp>0)==arena);
+        assert(w.boss.hp==(arena ? boss_hp[i/ROOMS_PER_STAGE] : 0));
         assert(w.engaged==(i==LAST));
         encounters=w.engaged;
         camera_init(&c,w.room->width,320,142);

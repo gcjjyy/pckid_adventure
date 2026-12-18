@@ -295,7 +295,7 @@ void music_song(int index)
         {"ST06.OPL",  0,TOWER_SCORE},
         {"FOREST.OPL",0,CAVE_SCORE},
         {"MIX.OPL",   1,TOWER_SCORE},
-        /* 여왕벌, 갑옷 기사, hachya, 박쥐, 하늘소 */
+        /* 여왕벌, 갑옷 기사, 하츠야, 박쥐, 하늘소 */
         {"CHASE.OPL", 0,BOSS_SCORE},
         {"ST07.OPL",  1,BOSS_SCORE},
         {"MIX.OPL",   0,BOSS_SCORE},
